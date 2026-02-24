@@ -1,0 +1,36 @@
+services:
+  web:
+    build: .
+    depends_on:
+      - db
+    ports:
+      - "8079:8069"
+      - "3003:3003"
+    volumes:
+      - odoo-web-data:/var/lib/odoo
+      - ./extra_addons:/mnt/extra-addons
+      - ./enterprise/:/mnt/enterprise
+      - /Users/admin/trabajo/odoo19-docker/conf:/etc/odoo
+      - /Users/admin/trabajo/odoo19-docker/log:/log
+      - ./jenrax_addons:/mnt/addons_jenrax
+      - ./localizations/do:/mnt/localizations/do
+      - ./localizations/ve:/mnt/localizations/ve
+      - ./payroll/do:/mnt/payroll_do
+      - ./payroll/ve:/mnt/payroll_ve
+      - ./custom_addons:/mnt/custom_addons
+      - ./other_addons:/mnt/other_addons
+    entrypoint: /usr/bin/python3 -m debugpy --listen 0.0.0.0:3003 /usr/bin/odoo -c /etc/odoo/odoo.conf 
+  db:
+    image: postgres:latest
+    environment:
+      - POSTGRES_DB=postgres
+      - POSTGRES_PASSWORD=odoo
+      - POSTGRES_USER=odoo
+    ports:
+      - "5435:5432"
+    volumes:
+      - db:/var/lib/postgresql/data
+
+volumes:
+  db:
+  odoo-web-data:
